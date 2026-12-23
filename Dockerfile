@@ -9,10 +9,22 @@ ENV HOME=/app \
     XDG_DATA_HOME=/app/.local/share \
     XDG_CONFIG_HOME=/app/.config
 
-# Install dependencies first (cached layer). trustedDependencies runs the
-# @opencode/cli postinstall that downloads the platform-native `opencode` binary.
+# Install dependencies. The native `opencode` binary comes from a platform-specific
+# optionalDependency (@opencode/cli-linux-x64) copied into bin/opencode by postinstall.
+# Because bun.lock was authored on Windows, `bun install` on the Linux builder may not
+# materialize the Linux binary — so provision it explicitly and verify it runs.
 COPY package.json bun.lock ./
-RUN bun install --trust
+RUN set -eux; \
+    bun install; \
+    if [ ! -x node_modules/@opencode/cli/bin/opencode ]; then \
+      bun add --no-save @opencode/cli-linux-x64@2.6.7 || bun add --no-save @opencode/cli-linux-x64-baseline@2.6.7; \
+      SRC="$(ls node_modules/@opencode/cli-linux-x64*/bin/opencode 2>/dev/null | head -1)"; \
+      test -n "$SRC"; \
+      mkdir -p node_modules/@opencode/cli/bin; \
+      cp "$SRC" node_modules/@opencode/cli/bin/opencode; \
+      chmod +x node_modules/@opencode/cli/bin/opencode; \
+    fi; \
+    node_modules/@opencode/cli/bin/opencode --version
 
 # App source + serve-side scrub plugin.
 COPY src ./src
