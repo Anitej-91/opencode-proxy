@@ -3,7 +3,6 @@ node_modules/
 wire.log
 *.out
 *.err
-bun.lock
 bun.lockb
 
 # local scratch / probes (not part of deploy)
