@@ -1,0 +1,20 @@
+{
+  "name": "opencode-openai-proxy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenAI-compatible /v1/chat/completions facade running on top of the OpenCode harness (embedded @opencode/sdk), with all injected context stripped.",
+  "scripts": {
+    "start": "bun run src/server.ts",
+    "dev": "bun run --watch src/server.ts"
+  },
+  "dependencies": {
+    "@opencode/cli": "2.6.7",
+    "@opencode/client": "2.6.7",
+    "@opencode/plugin": "2.6.7",
+    "@opencode/sdk": "2.6.7"
+  },
+  "trustedDependencies": [
+    "@opencode/cli"
+  ]
+}

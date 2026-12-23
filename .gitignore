@@ -1,0 +1,13 @@
+node_modules/
+.proxy-inbox/
+wire.log
+*.out
+*.err
+bun.lock
+bun.lockb
+
+# local scratch / probes (not part of deploy)
+hf_*.py
+openvpn-install.log
+test_openai.py
+run-serve-warp.cmd

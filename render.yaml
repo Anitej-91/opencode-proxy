@@ -1,0 +1,19 @@
+# Render Blueprint. Deploy: New + -> Blueprint, point at your repo.
+# NOTE: confirm Docker runtime is permitted on the FREE compute plan in your
+# workspace; if the free plan rejects Docker, change `plan` to `0.5c-512mb` ($7/mo).
+services:
+  - type: web
+    name: opencode-proxy
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      # BYOK: set this in the Render dashboard (Secret). The free `opencode`
+      # tier is account-bound and will NOT work headless here, so default to an
+      # authenticated OpenRouter model.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: OPENCODE_MODEL
+        value: openrouter/deepseek/deepseek-v4.1-flash-1214
