@@ -1,6 +1,5 @@
-# Render Blueprint. Deploy: New + -> Blueprint, point at your repo.
-# NOTE: confirm Docker runtime is permitted on the FREE compute plan in your
-# workspace; if the free plan rejects Docker, change `plan` to `0.5c-512mb` ($7/mo).
+# Render Blueprint (lean OpenRouter-backed proxy). Deploy: New -> Blueprint,
+# or push to the repo (auto-deploy). Free plan + Docker runtime.
 services:
   - type: web
     name: opencode-proxy
@@ -10,10 +9,11 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      # BYOK: set this in the Render dashboard (Secret). The free `opencode`
-      # tier is account-bound and will NOT work headless here, so default to an
-      # authenticated OpenRouter model.
+      # BYOK: set this in the Render dashboard (Secret).
       - key: OPENROUTER_API_KEY
         sync: false
+      # Default model. The lean server strips a leading "openrouter/" to an
+      # OpenRouter slug. Free `opencode/*` models are harness-only + account-bound
+      # and cannot authenticate headless, so default to an OpenRouter model.
       - key: OPENCODE_MODEL
         value: openrouter/deepseek/deepseek-v4.1-flash-1214
