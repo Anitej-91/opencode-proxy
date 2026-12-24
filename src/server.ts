@@ -69,6 +69,15 @@ function resolveModel(requested?: string): ModelRef | null {
   return null;
 }
 
+// The opencode provider's catalog can finish loading AFTER our startup snapshot,
+// so on a cache miss do a live refresh and retry before giving up.
+async function resolveModelLive(requested?: string): Promise<ModelRef | null> {
+  const hit = resolveModel(requested);
+  if (hit) return hit;
+  try { await refreshModels(); } catch {}
+  return resolveModel(requested);
+}
+
 async function refreshModels() {
   const ml: any = await client.model.list({ location: { directory: DIR } });
   indexModels(ml?.data || []);
@@ -96,7 +105,7 @@ async function waitForModels(maxMs = 90000) {
 async function main() {
   if (!existsSync(INBOX)) mkdirSync(INBOX, { recursive: true });
   await waitForModels();
-  setInterval(() => { refreshModels().catch(() => {}); }, 300000).unref?.();
+  setInterval(() => { refreshModels().catch(() => {}); }, 30000).unref?.();
 
   const server = Bun.serve({
     hostname: HOST,
@@ -144,7 +153,7 @@ async function handleChat(req: Request) {
     return Response.json({ error: { message: "invalid JSON body", type: "invalid_request_error" } }, { status: 400 });
   }
 
-  const ref = resolveModel(body.model);
+  const ref = await resolveModelLive(body.model);
   if (!ref) {
     return Response.json(
       { error: { message: `model "${body.model}" not found on opencode harness`, type: "invalid_request_error", code: "model_not_found" } },
