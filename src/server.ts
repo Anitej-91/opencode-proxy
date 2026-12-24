@@ -113,6 +113,15 @@ async function main() {
         return handleChat(req);
       }
       if (req.method === "GET" && url.pathname === "/health") return Response.json({ ok: true, models: chatModels.length });
+      if (req.method === "GET" && url.pathname === "/debug/models") {
+        const ml: any = await client.model.list({ location: { directory: DIR } });
+        const all = ml?.data || [];
+        const providers = [...new Set(all.map((m: any) => m.providerID))];
+        const oc = all
+          .filter((m: any) => m.providerID === "opencode" || m.providerID === "opencode-go")
+          .map((m: any) => ({ id: m.id, enabled: m.enabled, type: m.type, cost: m.cost }));
+        return Response.json({ total: all.length, providers, opencodeSample: oc.slice(0, 30), opencodeCount: oc.length });
+      }
       return new Response("not found", { status: 404 });
     },
   });
