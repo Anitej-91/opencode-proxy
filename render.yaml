@@ -1,5 +1,6 @@
-# Render Blueprint (lean OpenRouter-backed proxy). Deploy: New -> Blueprint,
-# or push to the repo (auto-deploy). Free plan + Docker runtime.
+# Render Blueprint (OpenCode harness proxy). Deploy: New -> Blueprint, or push
+# (auto-deploy). Free plan + Docker runtime. Serves the free `opencode` tier via
+# an un-logged-in serve (anonymous apiKey:"public"); no model key required.
 services:
   - type: web
     name: opencode-proxy
@@ -9,11 +10,8 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      # BYOK: set this in the Render dashboard (Secret).
-      - key: OPENROUTER_API_KEY
-        sync: false
-      # Default model. The lean server strips a leading "openrouter/" to an
-      # OpenRouter slug. Free `opencode/*` models are harness-only + account-bound
-      # and cannot authenticate headless, so default to an OpenRouter model.
+      # Default model = a free opencode model. Callers can request any
+      # opencode/* model the free tier lists. No OPENCODE_API_KEY is set, so the
+      # serve uses the anonymous public free tier.
       - key: OPENCODE_MODEL
-        value: openrouter/deepseek/deepseek-v4.1-flash-1214
+        value: opencode/deepseek-v4.1-flash-free
